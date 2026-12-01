@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.2.1] - 2026-12-01 (batch 22)
+- README: status moved from the title to the status badge; portfolio numbering replaced by the programme steps (A-F) and levels; portfolio badge links to the account page.
+
 ## [0.2.0] - 2026-12-01
 - New doc 08: housekeeping: unavailable-entity audit (templates by integration and per device), database writers query and the three remedies (air-con polling fixed at source), repack, template pitfalls (`this` in trigger conditions, markdown literal blocks, Evohome climate attributes, daily statistics bucket).
 

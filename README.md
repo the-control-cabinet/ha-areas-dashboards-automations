@@ -1,9 +1,8 @@
-# Home Assistant Areas, Dashboards and Automations: the Occupant Layer (Design Stage)
-
+# Home Assistant Areas, Dashboards and Automations: the Occupant Layer
 **Design proposals for turning ~110 Home Assistant integrations into a coherent building: an area and zone model, home modes and room occupancy, a BMS-style dashboard hierarchy built to high-performance HMI principles, and a catalogue of around 60 automations across life safety, security, heating and cooling, energy, water, lighting and shading, appliances, information and system health, each with triggers, conditions, safety rules and a status.**
 
 [![YouTube](https://img.shields.io/badge/YouTube-The%20Control%20Cabinet-red?logo=youtube)](https://www.youtube.com/channel/UC5Cupmz7vlfcodpCX7k8iuQ)
-[![Portfolio](https://img.shields.io/badge/Portfolio-the--control--cabinet-24292f?logo=github)](https://github.com/the-control-cabinet/the-control-cabinet)
+[![Portfolio](https://img.shields.io/badge/Portfolio-the--control--cabinet-24292f?logo=github)](https://github.com/the-control-cabinet)
 ![Domain](https://img.shields.io/badge/BMS-operator%20interface%20%26%20automation-blue)
 ![Status](https://img.shields.io/badge/Status-Design%20stage-yellow)
 
