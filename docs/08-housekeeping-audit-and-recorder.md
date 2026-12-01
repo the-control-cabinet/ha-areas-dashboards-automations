@@ -1,0 +1,61 @@
+# 08 Housekeeping: unavailable-entity audit, database writers, template pitfalls (29 Nov-1 Dec 2026)
+
+**Before building the occupant layer, the existing install was audited. It had 661 unavailable entities and a 6.7 GB database. Most of the noise came from a few integrations: dead cloud links duplicating devices Home Assistant already runs natively, old pairings, and boards publishing far more often than anyone looks.**
+
+## 1. Unavailable entities, by integration
+Count unavailable entities per integration, then drill into each suspect integration **per device ("x of y unavailable")**. A device with *all* its entities unavailable is dead; one with a few is usually normal.
+
+```jinja
+{% set ints = ['alexa_devices','smartthings','homekit_controller','esphome','mqtt','lightwave_smart','rtl_433','hue','google_home','nest_legacy'] %}
+{% for i in ints %}
+{% set e = integration_entities(i) %}
+{{ i }}: {{ e | select('is_state','unavailable') | list | count }} of {{ e | count }}
+{% endfor %}
+```
+
+```jinja
+{% set i = 'smartthings' %}
+{% set ns = namespace(devs={}) %}
+{% for e in integration_entities(i) %}
+  {% set d = device_attr(e,'name') or 'no device' %}
+  {% set c = ns.devs.get(d, [0,0]) %}
+  {% set ns.devs = dict(ns.devs, **{d: [c[0] + (1 if is_state(e,'unavailable') else 0), c[1] + 1]}) %}
+{% endfor %}
+{% for d, c in ns.devs.items() | sort %}{{ d }}: {{ c[0] }} of {{ c[1] }}
+{% endfor %}
+```
+
+**What the audit sorted (661 in total):**
+
+| Class | Examples | Action |
+|---|---|---|
+| Expected (device off or asleep) | PC agents, a grill, TVs, a 3D-printer camera, a shaver | Leave |
+| Normal "nothing set" | next alarm / reminder / timer on every smart speaker | Optionally disable |
+| Dead duplicates of native devices | a second cloud platform's copies of speakers, lamps and switches; an old HomeKit bridge pairing (61 of 61 dead while the native integration has 58 working lights) | Delete or disable once coverage is checked |
+| Per-device noise | one firmware update entity per lighting device, all unavailable | Disable |
+| Discovery leftovers | retained MQTT discovery topics from boards since moved to the native API | Clear the retained topics |
+| Passing devices | neighbours' tyre-pressure and weather sensors picked up by a 433 MHz receiver | Delete |
+| Real faults | an offline display, a voice integration needing a reload, a smoke alarm off the network | Fix |
+
+## 2. Who writes to the database
+Rows per entity over the last hour:
+
+```sql
+SELECT m.entity_id, COUNT(*) AS rows_last_hour
+FROM states s JOIN states_meta m ON s.metadata_id = m.metadata_id
+WHERE s.last_updated_ts > strftime('%s','now') - 3600
+GROUP BY m.entity_id ORDER BY rows_last_hour DESC LIMIT 30;
+```
+
+Three remedies, in order of preference:
+1. **Fix at source.** A LocalTuya air-con was polled every few seconds (41 rows per 5 minutes). A 60 s scan interval took it to 0 rows in 2 minutes, because the device pushes changes by itself.
+2. **Calm the board.** Use ESPHome delta or throttle filters on values that change slowly.
+3. **Exclude from the recorder** values nobody charts: raw pin voltages, heap and loop-time diagnostics, "last poll" timestamps. Exclusions don't affect live triggers. Check with a `grep` of `/config` that no history-based sensor (statistics, `history_stats`) reads them.
+
+Repacking took the database from 6.68 to 5.7 GB.
+
+## 3. Template pitfalls met on the way
+- **`this` isn't available in trigger conditions** of a trigger-based template. A once-per-night guard written with `this` never applied, so the sensor recorded three times. Read the sensor's own attribute with `state_attr('sensor.x','recorded_at')` instead.
+- **Markdown cards:** write `content: |` (literal). With `>-` the newlines fold and a table collapses into one line.
+- **Climate entities on an Evohome hub:** the hub entity has no `temperature` attribute, and zone IDs don't carry the hub number. Look zones up by name and use `.get()`.
+- **Statistics that reset daily:** read the 23:00 hourly bucket. The 00:00 one repeats the previous day's final value.

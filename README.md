@@ -13,6 +13,7 @@
 > - **The interface:** one landing view, then floors, systems (heating, energy, water, security, plant room) and system health. Grey when normal, colour only when abnormal.
 > - **The behaviour:** a numbered automation catalogue ([data](data/automation-catalogue.csv)) built **notify-only first**, then promoted to act, with priorities from the [alarm and trend strategy](https://github.com/the-control-cabinet/alarm-and-trend-strategy).
 > - **The split:** Home Assistant runs the occupant-facing automations; Node-RED runs plant supervision ([supervisory layer](https://github.com/the-control-cabinet/ha-node-red-supervisory-layer)).
+> - **Latest (1 Dec 2026):** housekeeping before building: 661 unavailable entities sorted by integration and device, the top database writers found and calmed, a 6.7 → 5.7 GB repack, template pitfalls ([doc 08](docs/08-housekeeping-audit-and-recorder.md)).
 
 **Portfolio position:** Management/Automation levels · operator interface and control strategy. Uses: [integration schedule](https://github.com/the-control-cabinet/home-assistant-integration-schedule) · [BLE presence](https://github.com/the-control-cabinet/esp32-ble-presence-network) · [alarm strategy](https://github.com/the-control-cabinet/alarm-and-trend-strategy) · [plant graphics](https://github.com/the-control-cabinet/plant-room-graphics-hmi) · [lighting and shading](https://github.com/the-control-cabinet/lighting-and-shading-control) · [demand-side energy](https://github.com/the-control-cabinet/demand-side-energy-management)
 
@@ -29,6 +30,7 @@
 | [05 Notifications](docs/05-notifications.md) | Priorities, channels, quiet hours, acknowledgement |
 | [06 Build and change control](docs/06-build-and-change-control.md) | Packages vs UI, blueprints, testing, shadow mode, naming, backups |
 | [07 Roadmap](docs/07-roadmap.md) | Phased delivery |
+| [08 Housekeeping](docs/08-housekeeping-audit-and-recorder.md) | Unavailable-entity audit by integration and device, database writers and remedies, template pitfalls (1 Dec 2026) |
 
 Data: [area model](data/area-model.csv) · [dashboard map](data/dashboard-map.csv) · [automation catalogue](data/automation-catalogue.csv)
 
