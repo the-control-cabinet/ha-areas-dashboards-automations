@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.0] - 2026-12-02 (batch 23)
+- README: status at a glance table.
+- Doc 08 correction: the air-con fix measured properly (~465 → ~262 rows/h; the earlier zero was the integration stuck unloading); utility-room board diagnostics made internal.
+
 ## [0.2.1] - 2026-12-01 (batch 22)
 - README: status moved from the title to the status badge; portfolio numbering replaced by the programme steps (A-F) and levels; portfolio badge links to the account page.
 

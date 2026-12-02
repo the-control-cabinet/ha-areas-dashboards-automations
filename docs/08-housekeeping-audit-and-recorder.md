@@ -48,7 +48,7 @@ GROUP BY m.entity_id ORDER BY rows_last_hour DESC LIMIT 30;
 ```
 
 Three remedies, in order of preference:
-1. **Fix at source.** A LocalTuya air-con was polled every few seconds (41 rows per 5 minutes). A 60 s scan interval took it to 0 rows in 2 minutes, because the device pushes changes by itself.
+1. **Fix at source.** A LocalTuya air-con was polled every few seconds (~465 rows an hour). A 60 s scan interval brought it to ~262 rows an hour (measured over 9.8 h after a restart). An earlier "0 rows" check was wrong: the integration had stuck "Unloading" after the options change, so the entity was unavailable. **Check availability alongside any zero count.** Likewise, the utility-room board's two pressure-voltage diagnostics were made `internal: true` (no longer sent to Home Assistant), and their rows went to zero.
 2. **Calm the board.** Use ESPHome delta or throttle filters on values that change slowly.
 3. **Exclude from the recorder** values nobody charts: raw pin voltages, heap and loop-time diagnostics, "last poll" timestamps. Exclusions don't affect live triggers. Check with a `grep` of `/config` that no history-based sensor (statistics, `history_stats`) reads them.
 
