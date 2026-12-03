@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1] - 2026-12-03 (batch 24)
+- Doc 08 §2a: the clean-up applied on 3 Dec (item-by-item check, before/after write rates, router scan slowed instead of excluded, "Save and finish" lesson, 2026.12 library-pin note).
+- Doc 05: built example of P1 leak alerts (critical first alert, silent reminders, restart handling).
+- README status row updated.
+
 ## [0.3.0] - 2026-12-02 (batch 23)
 - README: status at a glance table.
 - Doc 08 correction: the air-con fix measured properly (~465 → ~262 rows/h; the earlier zero was the integration stuck unloading); utility-room board diagnostics made internal.

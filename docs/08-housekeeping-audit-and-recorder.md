@@ -1,4 +1,4 @@
-# 08 Housekeeping: unavailable-entity audit, database writers, template pitfalls (29 Nov-1 Dec 2026)
+# 08 Housekeeping: unavailable-entity audit, database writers, template pitfalls (29 Nov-3 Dec 2026)
 
 **Before building the occupant layer, the existing install was audited. It had 661 unavailable entities and a 6.7 GB database. Most of the noise came from a few integrations: dead cloud links duplicating devices Home Assistant already runs natively, old pairings, and boards publishing far more often than anyone looks.**
 
@@ -53,6 +53,23 @@ Three remedies, in order of preference:
 3. **Exclude from the recorder** values nobody charts: raw pin voltages, heap and loop-time diagnostics, "last poll" timestamps. Exclusions don't affect live triggers. Check with a `grep` of `/config` that no history-based sensor (statistics, `history_stats`) reads them.
 
 Repacking took the database from 6.68 to 5.7 GB.
+
+## 2a. The clean-up applied (3 Dec 2026)
+
+Every proposed change was walked through item by item against the live config before anything was applied: a script listed each custom component's config entries and YAML references, and every proposed recorder exclusion's references in automations, scripts, packages and dashboards. That check overturned two assumptions: the projector components were wanted (their setup had been lost, not abandoned), and Ramses Extras had a use after all (its RF debugger).
+
+| Change | Rows/hour before → after (same hours, 2 vs 3 Dec) |
+|---|---|
+| Board heap and loop-time diagnostics excluded (debug component to come off each board at its next flash) | 6,744 → 0 |
+| Evohome device `_status` sensors excluded (a "seconds since heard" attribute ticking every minute; the RAMSES packet log keeps the diagnostics) | 3,120 → 0 |
+| Calibration-only voltages excluded (pin voltages kept: they diagnosed a sensor dropout) | 875 → 0 |
+| A grill's "last poll" timestamp excluded | 360 → 0 |
+| Router device trackers: **scan slowed from 30 to 120 s** instead of excluded, so their history stays for diagnosis | ~9,100 → ~2,300 expected |
+| **Total** | **~37,900 → ~26,400 before the router change** |
+
+Also removed: two unused custom components (no config entry, no YAML). Kept, though unconfigured: components the owner intends to set up. One lesson from the router option: in a multi-page options menu, **"Save and finish" is a menu item**; closing the dialog discards the change, so check the stored option rather than the screen.
+
+**Upgrade to 2026.12 the same morning:** the copied second Evohome integration pinned an older library and broke the core one at startup. Details and fix are in the Evohome repo; the general rule is that any custom component copied from core needs its library pin checked before every upgrade.
 
 ## 3. Template pitfalls met on the way
 - **`this` isn't available in trigger conditions** of a trigger-based template. A once-per-night guard written with `this` never applied, so the sensor recorded three times. Read the sensor's own attribute with `state_attr('sensor.x','recorded_at')` instead.
