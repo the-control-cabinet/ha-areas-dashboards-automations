@@ -1,0 +1,171 @@
+# =========================================================
+# Christmas lights on the Sonoff iPlugs
+# Home Assistant package: /config/packages/christmas_lights.yaml   Created 5 Dec 2026.
+# Season: 1 Dec - 6 Jan inclusive, every year. On 07:00 -> off at sunrise; on at sunset -> off 22:30.
+# Guards: the 07:00 switch-on is skipped if the sun is already up; the sunset switch-on is skipped
+# if sunset falls after 22:30. After an HA restart inside an on-period, the lights are switched back on.
+# Nine plugs: Family room, Play room, Garage fruit, pinball and arcade (Worktop), Lounge (the former Hall iPlug),
+# plus Sonos A, Sonos B and Kitchen (borrowed for the season; put back after 6 Jan).
+# v2 (5 Dec 22:55): re-sends to any plug that missed the command (checks 10 s later, up to 3 tries);
+# one plug failing no longer stops the rest (continue_on_error). The Hall plug missed the 22:30 off on 5 Dec.
+# v3 (6 Dec 10:15): retries target any plug NOT in the wanted state, including 'unavailable' ones
+# (Family room, Play room, Kitchen and one garage plug missed the 07:00 on, likely offline overnight).
+# Reload: Automations.
+# =========================================================
+
+automation:
+  - id: christmas_lights_schedule
+    alias: "Christmas lights: schedule"
+    mode: queued
+    variables:
+      plugs:
+        - switch.sonoff_iplug_family_room
+        - switch.sonoff_iplug_play_room
+        - switch.sonoff_iplug_garage_pinball_machines   # display name "Garage (Fruit Machines)"
+        - switch.sonoff_iplug_garage_fruit_machines     # display name "Garage (Pinball Machines)"
+        - switch.sonoff_iplug_garage_worktop            # arcade machines (James 5 Dec)
+        - switch.sonoff_iplug_hall                      # plug moved to the Lounge (James 5 Dec)
+        - switch.sonoff_iplug_sonos_a                   # borrowed for lights (James 5 Dec 19:40)
+        - switch.sonoff_iplug_sonos_b                   # borrowed for lights (James 5 Dec 19:40)
+        - switch.sonoff_iplug_kitchen                   # borrowed for lights (James 5 Dec 19:40)
+    triggers:
+      - trigger: time
+        at: "07:00:00"
+        id: morning_on
+      - trigger: sun
+        event: sunrise
+        id: morning_off
+      - trigger: sun
+        event: sunset
+        id: evening_on
+      - trigger: time
+        at: "22:30:00"
+        id: evening_off
+      - trigger: homeassistant
+        event: start
+        id: restart
+    # Season only: 1 Dec to 6 Jan (12 days after Christmas) inclusive. Outside it the automation does nothing,
+    # so these plugs can be used for other things the rest of the year. The last switch-off is 22:30 on 6 Jan.
+    conditions:
+      - condition: template
+        value_template: "{{ now().month == 12 or (now().month == 1 and now().day <= 6) }}"
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: morning_on
+              - condition: sun
+                before: sunrise
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: "{{ plugs }}"
+                continue_on_error: true
+              # Re-send to any plug that missed the command (eWeLink sometimes drops one of several at once)
+              - repeat:
+                  sequence:
+                    - delay: "00:00:30"
+                    - variables:
+                        missed: "{{ plugs | reject('is_state', 'on') | list }}"
+                    - if:
+                        - condition: template
+                          value_template: "{{ missed | length > 0 }}"
+                      then:
+                        - action: switch.turn_on
+                          target:
+                            entity_id: "{{ missed }}"
+                          continue_on_error: true
+                  until:
+                    - condition: template
+                      value_template: "{{ plugs | reject('is_state', 'on') | list | length == 0 or repeat.index >= 3 }}"
+          - conditions:
+              - condition: trigger
+                id: evening_on
+              - condition: time
+                before: "22:30:00"
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: "{{ plugs }}"
+                continue_on_error: true
+              # Re-send to any plug that missed the command (eWeLink sometimes drops one of several at once)
+              - repeat:
+                  sequence:
+                    - delay: "00:00:30"
+                    - variables:
+                        missed: "{{ plugs | reject('is_state', 'on') | list }}"
+                    - if:
+                        - condition: template
+                          value_template: "{{ missed | length > 0 }}"
+                      then:
+                        - action: switch.turn_on
+                          target:
+                            entity_id: "{{ missed }}"
+                          continue_on_error: true
+                  until:
+                    - condition: template
+                      value_template: "{{ plugs | reject('is_state', 'on') | list | length == 0 or repeat.index >= 3 }}"
+          - conditions:
+              - condition: trigger
+                id: [morning_off, evening_off]
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id: "{{ plugs }}"
+                continue_on_error: true
+              # Re-send to any plug that missed the command (eWeLink sometimes drops one of several at once)
+              - repeat:
+                  sequence:
+                    - delay: "00:00:30"
+                    - variables:
+                        missed: "{{ plugs | reject('is_state', 'off') | list }}"
+                    - if:
+                        - condition: template
+                          value_template: "{{ missed | length > 0 }}"
+                      then:
+                        - action: switch.turn_off
+                          target:
+                            entity_id: "{{ missed }}"
+                          continue_on_error: true
+                  until:
+                    - condition: template
+                      value_template: "{{ plugs | reject('is_state', 'off') | list | length == 0 or repeat.index >= 3 }}"
+          - conditions:
+              - condition: trigger
+                id: restart
+              - condition: or
+                conditions:
+                  - condition: and
+                    conditions:
+                      - condition: time
+                        after: "07:00:00"
+                      - condition: sun
+                        before: sunrise
+                  - condition: and
+                    conditions:
+                      - condition: sun
+                        after: sunset
+                      - condition: time
+                        before: "22:30:00"
+            sequence:
+              - action: switch.turn_on
+                target:
+                  entity_id: "{{ plugs }}"
+                continue_on_error: true
+              # Re-send to any plug that missed the command (eWeLink sometimes drops one of several at once)
+              - repeat:
+                  sequence:
+                    - delay: "00:00:30"
+                    - variables:
+                        missed: "{{ plugs | reject('is_state', 'on') | list }}"
+                    - if:
+                        - condition: template
+                          value_template: "{{ missed | length > 0 }}"
+                      then:
+                        - action: switch.turn_on
+                          target:
+                            entity_id: "{{ missed }}"
+                          continue_on_error: true
+                  until:
+                    - condition: template
+                      value_template: "{{ plugs | reject('is_state', 'on') | list | length == 0 or repeat.index >= 3 }}"

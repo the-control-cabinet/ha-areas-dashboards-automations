@@ -25,7 +25,7 @@
 | Information model, modes and occupancy, dashboard hierarchy, notifications, build and change control | ✅ Designed ([docs 01-06](docs/01-information-model.md)) |
 | Automation catalogue (~60, by domain, notify-only first) | ✅ Designed ([doc 04](docs/04-automation-catalogue.md), [data](data/automation-catalogue.csv)) |
 | Housekeeping before building: unavailable-entity audit, database writers, repack, template pitfalls | ✅ Done 29 Nov-3 Dec ([doc 08](docs/08-housekeeping-audit-and-recorder.md)): recorder exclusions and router scan change applied 3 Dec, database writes down ~30 % before the router change |
-| Area model applied in Home Assistant; first dashboards and automations from the catalogue | ⏳ To build ([doc 07](docs/07-roadmap.md)) |
+| Area model applied in Home Assistant; first dashboards and automations from the catalogue | ⏳ To build · ✅ first live catalogue item: LI-08 seasonal plug schedule with verify-and-retry ([doc 04](docs/04-automation-catalogue.md#built-example-a-seasonal-schedule-that-checks-its-own-work-li-08-5-6-dec-2026)) ([doc 07](docs/07-roadmap.md)) |
 
 ## Documents
 

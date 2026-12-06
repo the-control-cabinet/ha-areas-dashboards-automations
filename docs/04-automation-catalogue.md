@@ -73,6 +73,7 @@
 | LI-04 | Solar-gain shading | Sun on facade AND room > setpoint + 1 °C · if cooling season; room unoccupied or allowed → Blinds to shade position | P4 | Coordinated with HC-01 | Proposed |
 | LI-05 | Presence simulation | Holiday mode · if after dusk → Randomised lights in lived-in rooms | P4 |  | Proposed |
 | LI-06 | Media scene | TV playing in lounge after dusk → Lights dim; blinds close | P4 |  | Proposed |
+| LI-08 | Seasonal plug schedule (Christmas lights) | 07:00 on → off at sunrise; on at sunset → off 22:30 · 1 Dec-6 Jan only → 9 smart plugs; re-send to any plug not in the wanted state (incl. unavailable), 30 s apart, 3 tries; restart catch-up | P4 | Does nothing out of season, so the plugs can be reused; [package](../config/packages/christmas_lights.yaml) | Live (5 Dec) |
 | LI-07 | VPin table-aware lighting | Table launched (MQTT) → Room lights to the table's colours | P4 |  | Planned |
 
 ## Appliances
@@ -106,3 +107,11 @@
 | SH-04 | Backup verification | Nightly backup missing or older than 26 h → P3 alert | P3 |  | Proposed |
 | SH-05 | HA host resources | Disk > 80 % or CPU high 30 min → P3 alert | P3 |  | Proposed |
 | SH-06 | Paused automations reminder | Any automation_pause toggle on 24 h → P3 reminder | P3 | Exceptions stay visible | Proposed |
+
+### Built example: a seasonal schedule that checks its own work (LI-08, 5-6 Dec 2026)
+- **First night:** one of nine Wi-Fi plugs ignored the 22:30 off (Home Assistant logged no change for it; the others switched). Next morning four plugs that had gone **unavailable** overnight missed the 07:00 on.
+- **Fix:** after each switch, wait 30 s and re-send to any plug **not** in the wanted state, up to three times. Testing for "not on" rather than "off" catches unavailable plugs too; `continue_on_error` stops one failed plug from aborting the rest.
+- **Season guard** at the automation level (1 Dec-6 Jan), so out of season it switches nothing.
+- **Lesson:** with cloud or Wi-Fi devices, a command isn't a result. Verify the state, retry the stragglers, and include "unavailable" in what counts as missed.
+- Next with the same pattern: window blinds on a radio hub, where scenes sometimes miss a shade (repeat the scene, since battery shades can't be verified cheaply).
+

@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.3.2] - 2026-12-06 (batch 29)
+- Doc 04 and catalogue CSV: **LI-08 seasonal plug schedule** (live 5 Dec) with its package `config/packages/christmas_lights.yaml` (v3) and a built example: a missed command on one plug, plugs unavailable overnight, and the verify-and-retry fix.
+
 ## [0.3.1] - 2026-12-03 (batch 24)
 - Doc 08 §2a: the clean-up applied on 3 Dec (item-by-item check, before/after write rates, router scan slowed instead of excluded, "Save and finish" lesson, 2026.12 library-pin note).
 - Doc 05: built example of P1 leak alerts (critical first alert, silent reminders, restart handling).
