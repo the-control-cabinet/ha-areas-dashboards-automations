@@ -109,9 +109,11 @@
 | SH-06 | Paused automations reminder | Any automation_pause toggle on 24 h → P3 reminder | P3 | Exceptions stay visible | Proposed |
 
 ### Built example: a seasonal schedule that checks its own work (LI-08, 5-6 Dec 2026)
-- **First night:** one of nine Wi-Fi plugs ignored the 22:30 off (Home Assistant logged no change for it; the others switched). Next morning four plugs that had gone **unavailable** overnight missed the 07:00 on.
+- **First night:** one of nine Wi-Fi plugs ignored the 22:30 off (Home Assistant logged no change for it; the others switched). Next morning four plugs showed no 07:00 on. First read as plugs gone **unavailable** overnight; corrected 6 Dec: the history shows **no unavailable spells** in two days and no change logged at 22:30 or 07:00 for those four, although they were seen physically off at bedtime. So the commands worked and **Home Assistant kept a stale state** (the integration lost the plugs' state updates, not the plugs).
 - **Fix:** after each switch, wait 30 s and re-send to any plug **not** in the wanted state, up to three times. Testing for "not on" rather than "off" catches unavailable plugs too; `continue_on_error` stops one failed plug from aborting the rest.
 - **Season guard** at the automation level (1 Dec-6 Jan), so out of season it switches nothing.
+- **Working since:** all nine on at sunset on 6 Dec; on 7 Dec one plug changed a minute after the others at sunrise, i.e. caught by the retry.
+- **Limit:** a retry only helps when the reported state is true. With a stale state, a plug that really switched can look missed (a harmless extra command), and one that really missed can look done if its old state already matched. The fix for that is at the integration (local connection), not in the automation.
 - **Lesson:** with cloud or Wi-Fi devices, a command isn't a result. Verify the state, retry the stragglers, and include "unavailable" in what counts as missed.
 - Next with the same pattern: window blinds on a radio hub, where scenes sometimes miss a shade (repeat the scene, since battery shades can't be verified cheaply).
 

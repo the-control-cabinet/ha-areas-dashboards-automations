@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.3.3] - 2026-12-07 (batch 30)
+- Doc 04, LI-08 built example corrected: the four plugs weren't unavailable, Home Assistant held a stale state; working since, and the limit of verify-and-retry when the reported state is stale.
+
 ## [0.3.2] - 2026-12-06 (batch 29)
 - Doc 04 and catalogue CSV: **LI-08 seasonal plug schedule** (live 5 Dec) with its package `config/packages/christmas_lights.yaml` (v3) and a built example: a missed command on one plug, plugs unavailable overnight, and the verify-and-retry fix.
 
