@@ -40,7 +40,7 @@ LI-04,Lighting and shading,Solar-gain shading,Sun on facade AND room > setpoint 
 LI-05,Lighting and shading,Presence simulation,Holiday mode,after dusk,Randomised lights in lived-in rooms,P4,,Proposed
 LI-06,Lighting and shading,Media scene,TV playing in lounge after dusk,none,Lights dim; blinds close,P4,,Proposed
 LI-07,Lighting and shading,VPin table-aware lighting,Table launched (MQTT),none,Room lights to the table's colours,P4,,Planned
-LI-08,Lighting and shading,Seasonal plug schedule (Christmas lights),07:00 / sunrise / sunset / 22:30 / HA start,1 Dec-6 Jan; 07:00 on only before sunrise; sunset on only before 22:30,Smart plugs on/off; re-send to plugs not in the wanted state (incl. unavailable) up to 3 times,P4,Out of season it does nothing (plugs reusable),Live
+LI-08,Lighting and shading,Seasonal plug schedule (Christmas lights),07:00 / sunrise / sunset / 22:30 / HA start,1 Dec-6 Jan; 07:00 on only before sunrise; sunset on only before 22:30,"Smart plugs on/off; read each plug's real state (Zigbee2MQTT get), re-send only to plugs still wrong (3 rounds), notify if still wrong",P4,Out of season it does nothing (plugs reusable),Live
 AP-01,Appliances,Washer / dryer done,Vibration stops 5 min,cycle was running,Notify the responsible person,P3,,Proposed
 AP-02,Appliances,3D print finished or failed,Printer state change,none,Notify with a snapshot,P3,,Proposed
 AP-03,Appliances,Mower rain hold,Rain forecast or detected,none,Mower to dock,P4,,Proposed

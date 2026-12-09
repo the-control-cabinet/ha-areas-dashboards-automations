@@ -76,3 +76,16 @@ Also removed: two unused custom components (no config entry, no YAML). Kept, tho
 - **Markdown cards:** write `content: |` (literal). With `>-` the newlines fold and a table collapses into one line.
 - **Climate entities on an Evohome hub:** the hub entity has no `temperature` attribute, and zone IDs don't carry the hub number. Look zones up by name and use `.get()`.
 - **Statistics that reset daily:** read the 23:00 hourly bucket. The 00:00 one repeats the previous day's final value.
+
+## Addendum (9 Dec 2026): diagnostics retired
+
+Diagnostics are added for a question and removed when it's answered:
+
+| Diagnostic | Since | Evidence it can go | Done |
+|---|---|---|---|
+| ESP proxy restart counters (`esp_proxy_restarts.yaml`, 8 input_numbers) | 19 Nov | 0 restarts in 7 days after the fix | package already removed |
+| BLE proxy "all devices" publish off (trial) | 20-22 Nov | stable since | trial closed, setting kept |
+| Control-room diagnostic sensors (API/Wi-Fi disconnects, loop time, BSSID) | 23 Nov | no states for 7 days; not in the registry | already gone (old recorder rows purge with keep_days) |
+| RAMSES packet log | Nov | not needed for current work; ~2.2 MB/day | **off 9 Dec** via the integration's options flow (scripted through HA's API, then checked: log stopped growing) |
+
+Lesson: check the evidence (counts, last state, file growth) before and after switching a diagnostic off, and script the change through the integration's own options flow rather than editing `.storage`.

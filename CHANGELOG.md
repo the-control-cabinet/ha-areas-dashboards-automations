@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.5] - 2026-12-09 (batch 32, includes batch 31)
+- LI-08 closed as verified (4 clean runs). Doc 08: diagnostics retired (restart counters, BLE trial, control-room diagnostics, RAMSES packet log off).
+
+## [0.3.4] - 2026-12-07 (batch 31)
+- **LI-08 v4:** the plugs are Zigbee (Zigbee2MQTT), not Wi-Fi; lost confirmations left a stale state; the logic is now one script that reads each plug's real state before retrying and notifies on a persistent miss. Package `config/packages/christmas_lights.yaml` v4; doc 04 and catalogue CSV updated; lesson revised.
+
 ## [0.3.3] - 2026-12-07 (batch 30)
 - Doc 04, LI-08 built example corrected: the four plugs weren't unavailable, Home Assistant held a stale state; working since, and the limit of verify-and-retry when the reported state is stale.
 
