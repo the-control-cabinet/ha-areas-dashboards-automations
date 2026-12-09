@@ -13,6 +13,8 @@
 > - **The behaviour:** a numbered automation catalogue ([data](data/automation-catalogue.csv)) built **notify-only first**, then promoted to act, with priorities from the [alarm and trend strategy](https://github.com/the-control-cabinet/alarm-and-trend-strategy).
 > - **The split:** Home Assistant runs the occupant-facing automations; Node-RED runs plant supervision ([supervisory layer](https://github.com/the-control-cabinet/ha-node-red-supervisory-layer)).
 > - **Latest (1 Dec 2026):** housekeeping before building: 661 unavailable entities sorted by integration and device, the top database writers found and calmed, a 6.7 → 5.7 GB repack, template pitfalls ([doc 08](docs/08-housekeeping-audit-and-recorder.md)).
+>
+> **Where it stands (9 Dec 2026):** designed end to end (areas, modes, dashboards, notifications, ~60-automation catalogue); housekeeping done; first live catalogue item LI-08 verified and closed (Zigbee2MQTT read-back); area model and dashboards next.
 
 **Portfolio position:** Management/Automation levels · operator interface and control strategy. Uses: [integration schedule](https://github.com/the-control-cabinet/home-assistant-integration-schedule) · [BLE presence](https://github.com/the-control-cabinet/esp32-ble-presence-network) · [alarm strategy](https://github.com/the-control-cabinet/alarm-and-trend-strategy) · [plant graphics](https://github.com/the-control-cabinet/plant-room-graphics-hmi) · [lighting and shading](https://github.com/the-control-cabinet/lighting-and-shading-control) · [demand-side energy](https://github.com/the-control-cabinet/demand-side-energy-management)
 
